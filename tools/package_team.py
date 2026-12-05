@@ -11,14 +11,17 @@ FLOW_JSON = {
     "MainFlow_SmartCurtain_SV2_Completed.json", "Voice_SmartCurtain.json",
     "Telegram_SmartCurtain.json", "RemCuaTuDong.json", "package.json", "package-lock.json",
 }
-ROOT_FILES = {"platformio.ini", "diagram.json", "wokwi.toml", ".gitignore", "Start-RemCuaTuDong.cmd"}
+ROOT_FILES = {"platformio.ini", "diagram.json", "wokwi.toml", ".gitignore", ".gitattributes", "Start-RemCuaTuDong.cmd", "README.md"}
+DOC_FILES = {"TaiLieu/HUONG_DAN_DEMO.md"}
 
 
 def include(path):
     rel = path.relative_to(ROOT)
     if any(p in {"__pycache__", "node_modules", ".node-red-remcua"} for p in rel.parts):
         return False
-    if path.suffix.lower() in {".md", ".pyc", ".obj", ".exe"}:
+    if rel.as_posix() in DOC_FILES:
+        return True
+    if path.suffix.lower() in {".pyc", ".obj", ".exe"}:
         return False
     if len(rel.parts) == 1:
         return rel.name in ROOT_FILES
@@ -35,6 +38,7 @@ def main():
     args = parser.parse_args()
     output = args.output.resolve()
     candidates = [ROOT / name for name in ROOT_FILES]
+    candidates.extend(ROOT / name for name in DOC_FILES)
     for directory in ["src", "include", "nodered", "test", "tools"]:
         candidates.extend((ROOT / directory).rglob("*"))
     candidates.extend(ROOT / ".pio/build/esp32dev" / name for name in ["firmware.bin", "firmware.elf"])

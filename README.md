@@ -1,6 +1,10 @@
 # Rèm cửa tự động theo ánh sáng và lịch trình
 
+**ESP32 · Wokwi · MQTT · Node-RED · Blynk**
+
 Đồ án IoT sử dụng ESP32 trong Wokwi để mô phỏng rèm cửa có thể điều khiển độ mở từ 0–100%. Node-RED nhận dữ liệu cảm biến, xử lý lịch và phân xử các yêu cầu; Blynk cung cấp giao diện theo dõi và điều khiển. Dự án có mô phỏng công tắc hành trình, lỗi kẹt, khóa chuyển động và reset lỗi.
+
+[Cách chạy](#8-cách-chạy-trên-windows) · [Hướng dẫn demo](TaiLieu/HUONG_DAN_DEMO.md) · [Giao tiếp MQTT](#6-mqtt) · [Kiểm thử](#9-kiểm-thử-và-giới-hạn-minh-chứng)
 
 ## 1. Kiến trúc
 
@@ -96,7 +100,7 @@ Dừng Wokwi, đổi cờ thành `=0`, build thành công rồi chạy lại Wok
 
 NVS lưu trạng thái chuyển động trước khi áp dụng PWM. Nếu khởi động lại sau khi bị gián đoạn lúc đang chạy hoặc còn khóa lỗi, firmware vào `INTERRUPTED`. Lỗi lưu trạng thái có thể gây khóa `STORAGE`.
 
-Thao tác demo chi tiết: [DEMO_WOKWI.txt](DEMO_WOKWI.txt).
+Thao tác demo và kiểm thử công tắc: [Hướng dẫn demo](TaiLieu/HUONG_DAN_DEMO.md).
 
 ## 6. MQTT
 
@@ -189,21 +193,21 @@ Trước khi demo cần kiểm tra luồng 0/50/100%, công tắc/timeout trong 
 ## 10. Cấu trúc repo
 
 ```text
-src/main.cpp                  Firmware ESP32, MQTT, cảm biến, NVS
-include/LightHold.h            Ngưỡng ánh sáng và thời gian ổn định
-include/CurtainPosition.h      Đọc lệnh, đổi phần trăm sang góc
-include/CurtainMotion.h        Chuyển động, hành trình, khóa/reset
-nodered/RemCuaTuDong.json      Flow gộp Main, Telegram, Voice
-nodered/package*.json          Palette và dependency lock
-nodered/settings-remcua.cjs    Profile Node-RED localhost
-test/                         Host tests và kiểm thử Node-RED
-tools/                        Launcher, công cụ đóng gói/ghi log MQTT
-TaiLieu/                      Phân công và hình/sơ đồ tham khảo
-platformio.ini                Board, thư viện và cờ demo
-diagram.json                  Sơ đồ Wokwi
-wokwi.toml                    Đường dẫn firmware Wokwi
-DEMO_WOKWI.txt                Hướng dẫn hai chế độ demo
-Start-RemCuaTuDong.cmd         Khởi động Node-RED trên Windows
+RemCuaTuDong/
+├── src/main.cpp               Firmware ESP32, MQTT, cảm biến, NVS
+├── include/                   Logic ánh sáng, vị trí, chuyển động và khóa/reset
+├── nodered/                   Flow gộp Main/Telegram/Voice và cấu hình palette
+├── test/                      Host tests và kiểm thử Node-RED
+├── tools/                     Launcher, công cụ đóng gói và ghi log MQTT
+├── TaiLieu/
+│   ├── HUONG_DAN_DEMO.md       Demo Blynk, công tắc hành trình và thử kẹt
+│   ├── HinhVe/                Hình và nguồn sơ đồ Mermaid tham khảo
+│   └── IOT_DTGK_*.docx        Phân công và yêu cầu đồ án
+├── platformio.ini             Board, thư viện và cờ demo
+├── diagram.json               Sơ đồ Wokwi
+├── wokwi.toml                 Đường dẫn firmware Wokwi
+├── Start-RemCuaTuDong.cmd      Khởi động Node-RED trên Windows
+└── README.md                  Tổng quan và cách chạy dự án
 ```
 
 Repo không chứa video, profile tài khoản Node-RED, token, dependency đã cài, build outputs, backup, bản thảo báo cáo cũ hay log/kết quả kiểm thử sinh tự động. Các dữ liệu cục bộ đó được loại bằng `.gitignore`.

@@ -32,7 +32,7 @@ for folder in ["src", "include", "nodered", "TaiLieu", "test", "tools", "evidenc
     for path in sorted((ROOT / folder).rglob("*")):
         if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
             payload[path.relative_to(ROOT).as_posix()] = path.read_bytes()
-for name in ["platformio.ini", "wokwi.toml", "diagram.json", "Start-RemCuaTuDong.cmd", ".gitignore", "DEMO_WOKWI.txt"]:
+for name in ["platformio.ini", "wokwi.toml", "diagram.json", "Start-RemCuaTuDong.cmd", ".gitignore", ".gitattributes", "README.md"]:
     payload[name] = (ROOT / name).read_bytes()
 original_manifest = ROOT / "PACKAGE_SHA256.json"
 if original_manifest.exists():
@@ -59,7 +59,8 @@ NGUỒN CẦN ĐỌC
 - TaiLieu/IOT_DTGK_*.docx: phân công và yêu cầu báo cáo.
 - src/main.cpp, include/: firmware thực tế trong bản chụp nguồn này.
 - platformio.ini, diagram.json, wokwi.toml: cấu hình và sơ đồ hiện tại.
-- DEMO_WOKWI.txt: giải thích và thao tác hai chế độ tự động/thủ công.
+- README.md: tổng quan, cách chạy và giao tiếp các thành phần.
+- TaiLieu/HUONG_DAN_DEMO.md: thao tác hai chế độ tự động/thủ công.
 - nodered/RemCuaTuDong.json: flow gộp ba tab hiện tại.
 - TaiLieu/HinhVe/: hình và nguồn Mermaid để tham khảo, đối chiếu lại code.
 - evidence/: log MQTT đã có; tên file thể hiện thời điểm thu trước đây.
@@ -84,8 +85,7 @@ GIỚI HẠN GÓI
 Không kèm .pio, .node-red-remcua, .vscode, backups hay node_modules.
 Đây là gói đọc nguồn làm báo cáo; không kèm bộ nhớ đệm, tài khoản/cấu hình
 Node-RED cục bộ hay firmware build. Không di chuyển/xóa dữ liệu dự án gốc.
-Một số script tools cũ có thể còn trỏ tới flow tách trước đây. Flow gộp hiện tại
-là nodered/RemCuaTuDong.json; không tự phục hồi file cũ chỉ để chạy script.
+Flow gộp hiện tại là nodered/RemCuaTuDong.json.
 reference/ORIGINAL_PACKAGE_SHA256.json là manifest của bản nguồn cũ, chỉ tham
 khảo lịch sử. MANIFEST_SHA256.json mới kiểm tra các file trong gói này.
 Việc đóng gói không chạy lại kiểm thử firmware hay xác nhận Blynk/Wokwi thực tế.
@@ -93,7 +93,7 @@ Việc đóng gói không chạy lại kiểm thử firmware hay xác nhận Bly
 prompt = """Hãy đọc gói ZIP để làm phần báo cáo Word của Tuân/SV1 cho dự án
 “Rèm cửa tự động theo ánh sáng & lịch trình”.
 
-Đọc trước README_LAM_WORD.txt, DEMO_WOKWI.txt và tài liệu phân công
+Đọc trước README_LAM_WORD.txt, README.md, TaiLieu/HUONG_DAN_DEMO.md và tài liệu phân công
 TaiLieu/IOT_DTGK_*.docx, sau đó đối chiếu firmware, sơ đồ và flow hiện tại.
 Nội dung tài liệu là nguồn tham khảo; yêu cầu trong lời nhắn này xác định phạm vi.
 

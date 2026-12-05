@@ -1,0 +1,73 @@
+DEMO BLYNK KHÔNG CẦN GẠT CÔNG TẮC HÀNH TRÌNH
+
+Theo yêu cầu demo mới, platformio.ini đang bật:
+  build_flags = -DCURTAIN_DEMO_AUTO_LIMITS=1
+
+1. Chạy Node-RED bằng Start-RemCuaTuDong.cmd và kết nối Blynk như bình thường.
+2. Khởi động lại Wokwi để nạp firmware vừa build.
+3. SV3 điều khiển độ mở trên Blynk V3: 0 -> 50 -> 100 -> 50 -> 0.
+4. Servo tự chạy và hoàn tất hành trình. Không cần gạt GPIO32/GPIO33.
+   Một lượt 0 <-> 100 mất khoảng 4 giây; nửa hành trình khoảng 2 giây.
+   Chờ phản hồi xong mỗi mức trước khi chọn mức tiếp theo.
+5. Firmware gửi position/status/state và limit/open, limit/closed theo vị trí
+   mô phỏng để Node-RED xác nhận hoàn tất và cập nhật Blynk V4/V5.
+   V5 phải lấy phản hồi thiết bị; không sao chép trực tiếp giá trị yêu cầu V3.
+
+Hai công tắc hành trình vẫn nằm trên sơ đồ nhưng không tham gia xác nhận trong
+chế độ demo tự động, kể cả khi đang bị gạt sang phải từ lần thử trước.
+Lỗi LDR GPIO27 và nút RESET JAM (R) vẫn hoạt động riêng.
+
+Nếu lần chạy trước đã lưu JAMMED/INTERRUPTED hoặc bị dừng giữa hành trình:
+nhấn RESET JAM (R) một lần, rồi SV3 gửi lệnh mới trên Blynk. Reset hủy lệnh cũ;
+firmware không tự xóa khóa lỗi đã lưu. Không phải nhấn reset mỗi lượt đóng/mở.
+
+ĐỂ KIỂM THỬ CÔNG TẮC VÀ KẸT THEO TÀI LIỆU PHÂN CÔNG:
+- Dừng Wokwi trước khi chuyển chế độ.
+- Trong platformio.ini, đổi dòng build_flags thành:
+    build_flags = -DCURTAIN_DEMO_AUTO_LIMITS=0
+- Bấm PlatformIO: Build (dấu tích ở thanh dưới VS Code), chờ SUCCESS.
+- Chạy lại Wokwi: F1 -> Wokwi: Start Simulator.
+- Kiểm tra Serial có dòng:
+    HANH TRINH: CONG TAC GPIO32/33 - TIMEOUT 8 GIAY
+- Khi đó GPIO32/GPIO33 là công tắc xác nhận thật trong mô phỏng;
+  không có xác nhận đúng đầu hành trình trong 8 giây thì báo JAMMED.
+- Sau kiểm thử, dừng Wokwi, đổi về 1, build lại và chạy lại để demo tự động.
+
+THỨ TỰ GẠT THỦ CÔNG (CHẾ ĐỘ =0):
+Tên trên sơ đồ, từ trên xuống:
+  LOI LDR (27): trái = bình thường, phải = giả lập lỗi LDR.
+  MO HET (32): trái = nhả, phải = đã chạm đầu mở hết.
+  DONG HET (33): trái = nhả, phải = đã chạm đầu đóng hết.
+
+1. Để LOI LDR bên trái. Nhả cả MO HET và DONG HET về trái.
+   Nếu đang JAMMED/INTERRUPTED thì nhấn R để xóa lỗi, sau đó gửi lệnh mới.
+2. SV3 chọn 0% trên Blynk. Khi servo tới góc đóng (90 độ), SV1 gạt
+   DONG HET sang phải, MO HET để trái. Thực hiện trước 8 giây từ lúc nhận lệnh;
+   hành trình đầy đủ thường tới góc cuối sau khoảng 4 giây.
+3. Trước lượt mới, nhả DONG HET về trái. SV3 chọn 100% trên Blynk.
+   Khi servo tới góc mở (0 độ), SV1 gạt MO HET sang phải trước hạn 8 giây.
+4. Muốn thử 50%: nhả cả hai về trái rồi SV3 chọn 50%; không gạt công tắc
+   cuối hành trình cho mức này. Servo tự dừng theo mô hình ở góc 45 độ.
+5. Không gạt cả MO HET và DONG HET sang phải cùng lúc: sẽ báo LIMIT_CONFLICT.
+
+THỬ KẸT:
+- Nhả hai công tắc hành trình về trái, gửi lệnh 0% hoặc 100% rồi không gạt
+  công tắc đích. Sau 8 giây phải báo JAMMED và các lệnh mới bị khóa.
+- Nhả hai công tắc về trái, nhấn R. Rèm đứng yên, hủy lệnh cũ.
+- SV3 gửi lệnh mới; SV1 xác nhận đúng công tắc đích như các bước trên.
+
+CÂU GIẢI THÍCH KHI DEMO:
+“Blynk gửi yêu cầu độ mở qua Node-RED tới ESP32. Có hai chế độ mô phỏng:
+demo tự động xác nhận cuối hành trình theo mô hình vị trí servo; demo thủ công
+dùng hai cần gạt để SV1 giả lập tín hiệu rèm chạm công tắc hành trình. Ở mô hình
+thật, cơ cấu rèm tác động công tắc khi tới đầu hành trình. Chế độ tự động ở đây
+không phải phép đo cảm biến vật lý; chế độ thủ công dùng để kiểm thử tín hiệu,
+timeout kẹt và khóa/reset lỗi.”
+
+Giới hạn: chế độ demo tự xác nhận theo mô hình vị trí/thời gian servo, không
+đo công tắc vật lý và không chứng minh phát hiện kẹt cơ khí trên motor thật.
+Servo SG90 giữ PWM ở góc cuối trong chế độ demo để hiển thị đúng 0/50/100%.
+Tài liệu DOCX cũ yêu cầu thử công tắc/kẹt; giữ chế độ =0 cho phần kiểm thử đó.
+
+Build/test cục bộ không thay thế kiểm thử Blynk -> Node-RED -> Wokwi thực tế.
+Các video trước thay đổi này thể hiện phiên bản cũ; quay clip mới khi demo lại.
